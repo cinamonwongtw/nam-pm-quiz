@@ -136,20 +136,20 @@
         import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 
-        // 1. Firebase 初始化
+        // 1. Firebase 初始化 - 使用新設定: nam-quiz-ai
         const firebaseConfig = {
-            apiKey: "AIzaSyCfQx7kNNee9CenmUgc1PHnhwwuCp7xgHc",
-            authDomain: "cinamonwong-ab5f8.firebaseapp.com",
-            projectId: "cinamonwong-ab5f8",
-            storageBucket: "cinamonwong-ab5f8.firebasestorage.app",
-            messagingSenderId: "11127099119",
-            appId: "1:11127099119:web:d08bb8917d0c516c64d51a"
+            apiKey: "AIzaSyBq_jP5FQCCkyWAUlIy8fdCfcVjY8RYlM4",
+            authDomain: "nam-quiz-ai.firebaseapp.com",
+            projectId: "nam-quiz-ai",
+            storageBucket: "nam-quiz-ai.firebasestorage.app",
+            messagingSenderId: "67827556542",
+            appId: "1:67827556542:web:04a7792c0e440216237eef"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
-        const appId = "math-quiz-p3"; // 固定 appId 作為路徑一部分
+        const appId = "math-quiz-p3";
 
         // 2. 題目資料
         const questions = [
@@ -173,7 +173,6 @@
 
         // 4. 初始化
         window.onload = () => {
-            // 匿名登入
             signInAnonymously(auth).catch((error) => {
                 document.getElementById('loading-text').innerText = "請重新整理頁面 (登入失敗)";
                 console.error(error);
@@ -185,7 +184,6 @@
                     document.getElementById('auth-loading').classList.add('hidden');
                     document.getElementById('app').classList.remove('hidden');
                     
-                    // 檢查路由 (是否為後台)
                     const urlParams = new URLSearchParams(window.location.search);
                     if (urlParams.has('admin')) {
                         initAdminView();
@@ -214,7 +212,6 @@
                 container.appendChild(btn);
             });
 
-            // 控制按鈕顯示
             document.getElementById('prev-btn').disabled = currentIdx === 0;
             if (currentIdx === questions.length - 1) {
                 document.getElementById('next-btn').classList.add('hidden');
@@ -249,18 +246,15 @@
                 if (!confirm("還有題目未完成，確定要提交嗎？")) return;
             }
 
-            // 計算分數
             let score = 0;
             questions.forEach(q => {
                 if (userAnswers[q.id] === q.answer) score += 10;
             });
 
-            // 寫入 Firebase
             try {
                 document.getElementById('submit-btn').innerText = "提交中...";
                 document.getElementById('submit-btn').disabled = true;
 
-                // 符合規則：/artifacts/{appId}/public/data/scores
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'scores'), {
                     uid: currentUser.uid,
                     score: score,
@@ -282,12 +276,10 @@
             document.getElementById('result-view').classList.remove('hidden');
             document.getElementById('final-score').innerText = score;
 
-            // 動畫進度條
             const circle = document.getElementById('score-circle');
             const offset = 440 - (440 * score / 100);
             circle.style.strokeDashoffset = offset;
 
-            // 評級
             const rating = document.getElementById('rating-text');
             if (score >= 90) rating.innerText = "卓越 (A+)", rating.className = "text-2xl font-bold text-yellow-500";
             else if (score >= 80) rating.innerText = "優異 (A)", rating.className = "text-2xl font-bold text-green-600";
@@ -308,13 +300,10 @@
             document.getElementById('quiz-view').classList.add('hidden');
             document.getElementById('admin-view').classList.remove('hidden');
 
-            // 監聽數據 (符合規則：無複雜查詢)
             const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'scores'));
             onSnapshot(q, (snapshot) => {
                 const data = [];
                 snapshot.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
-                
-                // 記憶體中排序 (最新在前)
                 data.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
                 allScores = data;
                 renderAdminTable(data);
